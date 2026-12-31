@@ -1,5 +1,7 @@
 # Duel Link Trainer
 
+[打开网页版训练场](https://yushunjie2000.github.io/duel-link-trainer/)
+
 当前练习为《游戏王 决斗链接》国服的机关傀儡训练场。左侧显示展开步骤，右侧的可操作决斗盘通过 EDOPro WebAssembly 规则核心结算。网页版和 Android 共用同一个页面。
 
 练习包括三种单卡启动、双升阶、后手拆场，以及带真实锁鸟和骷髅大王的残局。练习路线下方的「操作设置」可以选择每次询问攻守表示，或使用默认表示。
