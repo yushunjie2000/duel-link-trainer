@@ -78,6 +78,8 @@
     summary { cursor:pointer; color:var(--text); font-size:.84rem }
     .support p,.support li { color:var(--soft); font-size:.81rem; margin-top:4px }
     .deck-recipe { grid-column:1/-1 }
+    .replay-review { grid-column:1/-1 }
+    .replay-review p + p { margin-top:8px }
     .deck-recipe h3 { color:var(--text); font-size:.82rem; margin-top:6px }
     .deck-recipe ul { display:flex; flex-wrap:wrap; list-style:none; padding:0; gap:3px 12px; margin:0 }
     .live-log ol { max-height:168px; overflow:auto; margin:5px 0; padding:0 5px 0 22px }
@@ -132,6 +134,7 @@
         <div class="live-guide"><details id="live-hint"><summary id="live-hint-title">本步提示</summary><p id="live-hint-body"></p></details></div>
       </section>
       <div class="support live-log">
+        <details class="replay-review" id="live-review" hidden><summary>实战复盘</summary><div id="live-review-text"></div></details>
         <details><summary>决斗记录</summary><ol id="live-log"></ol></details>
         <details class="live-skill"><summary>国服技能原图</summary><p>牌序和额外卡组按练习预设。国服技能和本家烧血按教学示例适配。</p><img src="@@SKILL_IMAGE@@" alt="国服地狱人偶的冥动技能截图" loading="lazy"></details>
         <details class="deck-recipe"><summary>练习构筑</summary><div id="live-deck-list"></div><p><a href="https://www.bilibili.com/video/BV1yLs66DEhW/?t=164" target="_blank" rel="noopener">囿于概率的原卡表 02:44</a></p></details>

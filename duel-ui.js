@@ -23,6 +23,9 @@ window.puppetPractice = (() => {
     7593748: '癸干忒斯娃娃', 89631139: '青眼白龙', [skill]: '地狱人偶的冥动',
     10000080: '太阳神之翼神龙－球形体', 94145021: '封锁鸟', 66236707: '械刀婪魔皇断',
     57093995: '哀悼傀儡', 5556668: '手牌交换', 67750322: '骷髅大王',
+    1621413: '暗镇魂超量龙', 16195942: '暗叛逆超量龙', 91279700: '入魔龙祖 俄菲翁',
+    88177324: 'No.107 银河眼时空龙', 8038143: '快子时空转生',
+    44146295: '冰剑龙 镜翠幻种', 17751597: '烙印断罪',
   };
   const name = code => names[code] ?? (code ? `卡片 ${code}` : '盖放卡');
   const phaseNames = { 1:'抽卡阶段', 2:'准备阶段', 4:'主要阶段', 8:'战斗阶段', 16:'战斗阶段', 32:'伤害步骤', 64:'伤害计算', 128:'战斗阶段', 256:'主要阶段 2', 512:'结束阶段' };
@@ -90,7 +93,7 @@ window.puppetPractice = (() => {
   }
 
   function drawNavigation() {
-    const { steps, title, intro, seconds } = stage();
+    const { steps, title, intro, seconds, review } = stage();
     pane('title').textContent = title;
     pane('desc').textContent = intro;
     const source = pane('source');
@@ -99,6 +102,9 @@ window.puppetPractice = (() => {
       source.href = `https://www.bilibili.com/video/BV1yLs66DEhW/?t=${seconds}`;
       source.textContent = `原版教学 ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
     }
+    pane('review').hidden = !review;
+    pane('review').open = false;
+    pane('review-text').replaceChildren(...(review ?? []).map(paragraph => element('p','',paragraph)));
     pane('variants').replaceChildren(...Object.keys(stages).map(key => {
       const item = stages[key];
       const node = button(item.tag, 'variant', () => { if (key !== stageId) start(key); });
@@ -207,11 +213,13 @@ window.puppetPractice = (() => {
     if (m.type === M.SELECT_CHAIN) {
       if (!m.selects.length && !m.forced) return { type:R.SELECT_CHAIN,index:null };
       if (m.player === 1) {
-        const {opponentHandTrap,opponentChainTarget,opponentChainLP} = stage();
+        const {opponentHandTrap,opponentFieldResponse,opponentChainTarget,opponentChainLP} = stage();
+        const opponentResponse = opponentHandTrap ?? opponentFieldResponse;
+        const responseLocation = opponentHandTrap === undefined ? L.MZONE | L.SZONE : L.HAND;
         const matchingEffect = opponentChainTarget === undefined || state.chainSource === opponentChainTarget;
         const matchingLP = opponentChainLP === undefined || state.lp[1] === opponentChainLP;
-        const index = matchingEffect && matchingLP
-          ? m.selects.findIndex(card => card.location === L.HAND && card.code === opponentHandTrap)
+        const index = opponentResponse && matchingEffect && matchingLP
+          ? m.selects.findIndex(card => (card.location & responseLocation) && card.code === opponentResponse)
           : -1;
         return { type:R.SELECT_CHAIN,index:index >= 0 ? index : m.forced ? 0 : null };
       }
@@ -222,6 +230,11 @@ window.puppetPractice = (() => {
       const indicies = m.selects.map((_,i) => i);
       if (target >= 0) indicies.unshift(...indicies.splice(target,1));
       return { type:R.SELECT_CARD,indicies:indicies.slice(0,m.min) };
+    }
+    if (m.type === M.SELECT_UNSELECT_CARD) {
+      if (m.can_finish) return {type:R.SELECT_UNSELECT_CARD,index:null};
+      if (m.select_cards.length) return {type:R.SELECT_UNSELECT_CARD,index:0};
+      if (m.can_cancel) return {type:R.SELECT_UNSELECT_CARD,index:null};
     }
     if (m.type === M.SELECT_PLACE) return { type:R.SELECT_PLACE, places:allowedPlaces(m).slice(0,m.count) };
     if (m.type === M.SELECT_POSITION) return { type:R.SELECT_POSITION, position:m.positions & -m.positions };

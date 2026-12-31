@@ -23,6 +23,13 @@ const practiceRoutes = (() => {
   const skullMeister = 67750322;
   const giantGrinder = 88120966;
   const giantHunter = 33776843;
+  const requiem = 1621413;
+  const rebellion = 16195942;
+  const ophion = 91279700;
+  const tachyon = 88177324;
+  const transmigration = 8038143;
+  const mirrorjade = 44146295;
+  const retribution = 17751597;
 
   // Card list from the opening deck view and card explanations in BV1yLs66DEhW.
   const deck = {
@@ -331,6 +338,77 @@ const practiceRoutes = (() => {
 
   const clean = (title,intro,seconds,steps) => ({title,tag:title,intro,steps,lp:4000,seconds,winReason:24});
   const double = (title,intro,steps) => ({title,tag:title,intro,steps,lp:4000,winReason:24});
+  const finishAt = (lifePoints,recover = false) => [
+    checkpoint('技能③送血腥，派无素材的 No.88',
+      '发动技能③，送手牌血腥，选择命运之狮。如果对手还有怪兽，技能会问是否补素材，直接确认零张。',
+      s => field(leo)(s) && !on(s,leo)?.overlayCards?.length),
+    checkpoint('紧急混沌升成 CNo.88',
+      recover ? '用迷魅捞回的紧急混沌之力，把技能派出的 No.88 升成灾厄之狮。' : '对技能派出的 No.88 发动紧急混沌之力，选择灾厄之狮。',
+      s => over(s,disaster,leo)),
+    checkpoint('拔唯一素材，烧 500',
+      `取除 No.88。对手剩 ${lifePoints} LP，灾厄之狮下面没有素材。`,
+      (s,lp) => lp[1] === lifePoints && on(s,disaster)?.overlayCards?.length === 0),
+    finish[3],
+  ];
+
+  const replayPK = {
+    title:'PK 对局 · 用源数压住暗镇魂',tag:'实战 · 源数压暗镇魂',seconds:1635,lp:4000,
+    intro:'从第一轮拆场碰壁后开始。手里各有一张升阶魔法，试着让 CNo.15 拆掉入魔龙祖。',
+    goal:(s,lp) => field(giantHunter)(s) && opponentGrave(s,ophion) && lp[1] <= 2725,
+    opponentFieldResponse:requiem,
+    steps:[
+      checkpoint('用源数之力把 No.15 升成 CNo.15',
+        '选手里的源数之力，对 No.15 发动。暗镇魂只能康怪兽效果，源数结算后还会无效场上其他表侧卡。',
+        s => over(s,giantHunter,giantGrinder) && grave(numeron)(s)),
+      checkpoint('拔素材拆入魔龙祖，烧 1275',
+        '发动 CNo.15，选择入魔龙祖。暗镇魂即使连锁，已被源数之力无效。拆掉原攻 2550 的龙祖，结算一半伤害。'),
+    ],
+    review:[
+      '原版先放地狱人偶之馆，再用技能派 No.15。第一轮拆场受阻后，用源数之力升 CNo.15，随后拆掉入魔龙祖，把 4000 压到 2725。',
+      '对手在源数结算后还用暗镇魂康 CNo.15，这一康会被无效。更好的窗口是源数还没结算、暗镇魂效果仍有效时，比如之前 No.15 发效果的那个连锁。',
+      '在确定要用场上怪兽效果拆龙祖的这个局面，源数比紧急混沌稳。视频后段还口述了迷魅检索受阻后转奇美拉和 R4 的打法，本关练的是前半段的升阶选择。',
+    ],
+  };
+  const replayTachyon = {
+    ...clean('时空龙对局 · 先逼反击再出狮子',
+      '从对手剩 1250 LP 的收尾点开始。用 No.15 的致命伤害逼掉手里的快子时空转生。',1898,[
+        checkpoint('No.15 威胁炸掉 3000 攻时空龙',
+          '发动 No.15，拔一张素材，选银河眼时空龙。若结算会烧 1500，足够取胜，所以对手会从手牌交快子时空转生。',
+          s => opponentGrave(s,transmigration)),
+        ...finishAt(750),
+      ]),
+    tag:'实战 · 逼时空转生',lp:1250,
+    opponentHandTrap:transmigration,
+    review:[
+      '原版在对手剩 1250 LP 时，用巨人杀手威胁炸掉 3000 攻的怪兽。对手若放行会吃 1500 伤害，因此必须交康。反击用掉后，才用技能派命运之狮、升阶并结束回合。',
+      '对手此时交反击合理。可以讨论此前要不要拦迷魅检索或升阶，但回放没有展示全部手牌，不能认定更早交一定能断。',
+      '我方先用致命效果逼康，比直接把升阶交给对手拆稳。快子时空转生会无效同一连锁之前的多段发动，别靠把迷魅排成连锁 2 来保障 CNo.40。',
+    ],
+  };
+  const replayBranded = {
+    ...clean('烙印对局 · 升阶被康后的补救',
+      '从对手剩 3375 LP、准备上弦时开始。对手盖着烙印断罪，你手里有两张升阶魔法。',2068,[
+        mark,
+        checkpoint('用紧急混沌试升，吃烙印断罪',
+          '对 No.40 发动紧急混沌之力。对手会用盖着的烙印断罪无效这次发动，No.40 留在场上，紧急混沌进墓。',
+          s => opponentGrave(s,retribution) && field(strings)(s)),
+        checkpoint('改用源数之力升成 CNo.40',
+          '继续选择场上的 No.40，用源数之力升阶。墓地迷魅可连锁登场。',
+          field(darkStrings)),
+        checkpoint('迷魅捞紧急混沌，结算 1550',
+          '让迷魅回到自己场，捞回被无效的紧急混沌。CNo.40 炸己方带弦迷狂，抽牌并烧 1550，把对手压到 1825。',
+          (s,lp) => field(fanta)(s) && hand(upgrade)(s) && lp[1] === 1825),
+        ...finishAt(1325,true),
+      ]),
+    tag:'实战 · 烙印断罪补救',lp:3375,
+    opponentFieldResponse:retribution,
+    review:[
+      '原版在 34:37 吃烙印断罪，随后用手里的源数之力再升 CNo.40，迷魅捞回紧急混沌，最后接灾厄之狮。练习从上弦前开始，保留了这段的反击和双升阶。',
+      '断罪交在升阶上是合理的，能阻止 CNo.40 登场。可是场上已少了一次怪兽无效，并不代表盖卡也没有康；原版自己也说漏算了断罪。',
+      '我方保留第二张升阶是正确的。断罪只响应含特召的效果，有补点时可以先用可替代的特召逼盖卡。练习用己方带弦迷狂作为伤害来源，断罪退回对手的融合怪兽后，仍有可炸的目标。',
+    ],
+  };
+
   const againstDroll = (starter,steps) => ({
     ...clean(`${starter}＋血腥＋紧急混沌`,
       '对手手里有封锁鸟。把第一次从主卡组加手留到 CNo.40 抽牌，再用血腥回手和迷魅捞升阶完成特殊胜利。',
@@ -347,17 +425,6 @@ const practiceRoutes = (() => {
     blood: clean('血腥娃娃单卡','展示 R4 拉小兵，奇美拉找剪刀臂。保留回手的血腥给最后的技能。',1105,bloodSteps),
     scissors: clean('剪刀臂单卡','剪刀臂堆血腥。用小兵队墓效补八星，烧血后再用奇美拉找第二张血腥。',1320,armsSteps),
     soldiers: clean('小兵队单卡','小兵队堆血腥变八星，血腥拉牛啸。用奇美拉补出最后的技能代价。',1478,soldierSteps),
-    breakthrough: {
-      title:'后手拆前场与后场', tag:'后手突破', lp:4000,
-      intro:'对手有特召的超量怪兽与一张盖卡。从你后手的主要阶段开始，两项技能各有一次。',
-      goal:s => field(33776843)(s) && !s[1][L.MZONE].some(Boolean) && !s[1][L.SZONE].some(Boolean),
-      steps:[
-        checkpoint('空场用技能②','点「② 放场地并检索」，放地狱人偶之馆，拿一张本家。',s => on(s,36890111,L.SZONE)),
-        checkpoint('技能③派 No.15，补一素材','送手里的血腥，派 No.15。对手有怪兽，从牌组叠一只本家作素材。',field(88120966)),
-        checkpoint('去素材拆对方特召超量','发动 No.15，选择对方的天堂之弦。',s => !s[1][L.MZONE].some(Boolean)),
-        checkpoint('升成 CNo.15，再拔素材拆后场','用紧急混沌之力升 No.15，拔旧 No.15 本体作素材，破坏后场。'),
-      ],
-    },
     bothSoldiers: double('双升阶 · 小兵＋血腥',
       '两张升阶、小兵队和血腥同上手。先让牛啸在墓，再把迷魅升阶。',bothSoldiers),
     bothBlood: double('双升阶 · 血腥启动',
@@ -376,6 +443,7 @@ const practiceRoutes = (() => {
       '小兵队、血腥和紧急混沌之力起手。迷魅复活被康后，用提前检索的源数之力完成最后一次升阶。',skullFanta,fanta),
     skullLateBlood: againstSkull('收尾血腥',
       '小兵队、血腥和紧急混沌之力起手。CNo.40 烧完血后，血腥回手被康，改走奇美拉。',skullLateBlood,blood,2450),
+    replayPK,replayTachyon,replayBranded,
   };
 
   function setup(id) {
@@ -383,7 +451,6 @@ const practiceRoutes = (() => {
       blood:{hand:[blood]},
       scissors:{hand:[arms]},
       soldiers:{hand:[soldiers]},
-      breakthrough:{hand:[blood,upgrade],second:true,opponentBoard:true},
       bothSoldiers:{hand:[soldiers,blood,upgrade,numeron]},
       bothBlood:{hand:[blood,upgrade,numeron,5556668]},
       bothScissors:{hand:[arms,blood,upgrade,numeron]},
@@ -394,17 +461,46 @@ const practiceRoutes = (() => {
       skullArgent:{hand:[soldiers,blood,upgrade]},
       skullFanta:{hand:[soldiers,blood,upgrade]},
       skullLateBlood:{hand:[soldiers,blood,upgrade]},
+      replayPK:{
+        hand:[upgrade,numeron],second:true,
+        monsters:[
+          {code:giantGrinder,player:0,slot:2,materials:[cow]},
+          {code:ophion,player:1,slot:1},
+          {code:requiem,player:1,slot:2,materials:[rebellion]},
+        ],
+      },
+      replayTachyon:{
+        hand:[blood,upgrade],second:true,
+        monsters:[
+          {code:giantGrinder,player:0,slot:2,materials:[soldiers]},
+          {code:tachyon,player:1,slot:2},
+        ],
+      },
+      replayBranded:{
+        hand:[blood,upgrade,numeron],second:true,grave:[fanta],opponentSet:[retribution],
+        monsters:[
+          {code:strings,player:0,slot:1,materials:[cow]},
+          {code:fanatix,player:0,slot:2},
+          {code:mirrorjade,player:1,slot:2,method:'FUSION'},
+        ],
+      },
     }[id];
     if (!preset) throw Error(`未知残局 ${id}`);
 
-    const add = (code,location,player=0,seq=0,pos='POS_FACEDOWN') =>
-      `Debug.AddCard(${code},${player},${player},LOCATION_${location},${seq},${pos})`;
+    const add = (code,location,player=0,seq=0,pos='POS_FACEDOWN',properlySummoned=false) =>
+      `Debug.AddCard(${code},${player},${player},LOCATION_${location},${seq},${pos},${properlySummoned})`;
     const expand = pairs => pairs.flatMap(([code,count]) => Array(count).fill(code));
-    const remaining = expand(deck.main);
-    for (const code of preset.hand) {
-      const index = remaining.indexOf(code);
+    const main = expand(deck.main);
+    const extra = expand([...deck.extra,...deck.skillExtra]);
+    const monsters = preset.monsters ?? [];
+    const graveyard = preset.grave ?? [];
+    const startingCards = [...preset.hand,...graveyard,...monsters.filter(card => card.player === 0)
+      .flatMap(({code,materials = []}) => [code,...materials])];
+    for (const code of startingCards) {
+      const pool = main.includes(code) ? main : extra;
+      const index = pool.indexOf(code);
       if (index < 0) throw Error(`残局牌组缺少 ${code}`);
-      remaining.splice(index,1);
+      pool.splice(index,1);
     }
     const flags = 'DUEL_MODE_SPEED | DUEL_EMZONE | DUEL_FSX_MMZONE | DUEL_PSEUDO_SHUFFLE';
     const {lp,opponentHandTrap} = stages[id];
@@ -416,13 +512,14 @@ const practiceRoutes = (() => {
       add(fixtureSkill,'DECK'),
       ...(opponentHandTrap ? [add(opponentHandTrap,'HAND',1)] : []),
       ...preset.hand.map(code => add(code,'HAND')),
-      ...remaining.map(code => add(code,'DECK')),
-      ...expand([...deck.extra,...deck.skillExtra]).map(code => add(code,'EXTRA')),
-      ...(preset.opponentBoard ? [
-        `local boss=${add(strings,'MZONE',1,2,'POS_FACEUP_ATTACK')}`,
-        'Debug.PreSummon(boss,SUMMON_TYPE_XYZ,LOCATION_EXTRA)',
-        add(upgrade,'SZONE',1,3),
-      ] : []),
+      ...main.map(code => add(code,'DECK')),
+      ...extra.map(code => add(code,'EXTRA')),
+      ...graveyard.map(code => add(code,'GRAVE',0,0,'POS_FACEUP',true)),
+      ...monsters.flatMap(({code,player,slot,method = 'XYZ',materials = []}) => [
+        `Debug.PreSummon(${add(code,'MZONE',player,slot,'POS_FACEUP_ATTACK',true)},SUMMON_TYPE_${method},LOCATION_EXTRA)`,
+        ...materials.map(material => add(material,'MZONE',player,slot)),
+      ]),
+      ...(preset.opponentSet ?? []).map((code,index) => add(code,'SZONE',1,index+1)),
       'Debug.ReloadFieldEnd()',
     ].join('\n');
   }
