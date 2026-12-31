@@ -1,7 +1,7 @@
 /* Keeps the shared practice page available offline after its first HTTPS visit. */
 const scope = new URL(self.registration.scope);
 const cachePrefix = `puppet-practice:${scope.pathname}:`;
-const cacheName = `${cachePrefix}v14`;
+const cacheName = `${cachePrefix}v15`;
 const files = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const allowed = new Set(files.map(file => new URL(file, scope).href));
 

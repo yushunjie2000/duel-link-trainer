@@ -9,6 +9,7 @@ const practiceRoutes = (() => {
   const chimera = 97520532;
   const fanta = 76290637;
   const fanatix = 3685372;
+  const mansion = 36890111;
   const strings = 75433814;
   const darkStrings = 69170557;
   const leo = 48995978;
@@ -49,6 +50,7 @@ const practiceRoutes = (() => {
   const banished = (s,code) => on(s,code,L.REMOVED);
   const levelEight = (s,code) => on(s,code)?.level === 8;
   const over = (s,host,code) => on(s,host)?.overlayCards?.includes(code);
+  const gifted = (s,code) => s[1][L.MZONE].some(card => card?.code === code);
   const checkpoint = (title,hint,done) => [title,hint,done];
   const search = (detach,label) => checkpoint('拔素材，迷魅检索升阶',
     `点迷魅发动，去掉素材里的${label}，从牌组拿紧急混沌之力。`,
@@ -338,17 +340,19 @@ const practiceRoutes = (() => {
 
   const clean = (title,intro,seconds,steps) => ({title,tag:title,intro,steps,lp:4000,seconds,winReason:24});
   const double = (title,intro,steps) => ({title,tag:title,intro,steps,lp:4000,winReason:24});
-  const finishAt = (lifePoints,recover = false) => [
-    checkpoint('技能③送血腥，派无素材的 No.88',
-      '发动技能③，送手牌血腥，选择命运之狮。如果对手还有怪兽，技能会问是否补素材，直接确认零张。',
-      s => field(leo)(s) && !on(s,leo)?.overlayCards?.length),
+  const rankAndBurnLeo = (lifePoints,recover = false) => [
     checkpoint('紧急混沌升成 CNo.88',
-      recover ? '用迷魅捞回的紧急混沌之力，把技能派出的 No.88 升成灾厄之狮。' : '对技能派出的 No.88 发动紧急混沌之力，选择灾厄之狮。',
+      recover ? '用迷魅捞回的紧急混沌之力，把 No.88 升成灾厄之狮。' : '对我方的 No.88 发动紧急混沌之力，选择灾厄之狮。',
       s => over(s,disaster,leo)),
     checkpoint('拔唯一素材，烧 500',
       `取除 No.88。对手剩 ${lifePoints} LP，灾厄之狮下面没有素材。`,
       (s,lp) => lp[1] === lifePoints && on(s,disaster)?.overlayCards?.length === 0),
-    finish[3],
+  ];
+  const finishAt = (lifePoints,recover = false) => [
+    checkpoint('技能③送血腥，派无素材的 No.88',
+      '发动技能③，送手牌血腥，选择命运之狮。如果对手还有怪兽，技能会问是否补素材，直接确认零张。',
+      s => field(leo)(s) && !on(s,leo)?.overlayCards?.length),
+    ...rankAndBurnLeo(lifePoints,recover),finish[3],
   ];
 
   const replayPK = {
@@ -409,6 +413,79 @@ const practiceRoutes = (() => {
     ],
   };
 
+  const replaySoldierBurn = {
+    title:'后手小兵队 · 单卡烧血斩杀',tag:'实战 · 小兵单卡烧血',lp:4000,myLP:3400,
+    video:'BV1kTWq6iEFP',author:'firtck',seconds:452,
+    intro:'对手还有一只里侧怪兽。手里只有小兵队，发动技能补件，在对手场上造两个超量炸点，从 4000 LP 烧到 0。',
+    steps:[
+      checkpoint('技能②放场地，检索血腥',
+        '先使用技能②，把地狱人偶之馆放到场上，再从牌组选血腥娃娃。',
+        s => Boolean(on(s,mansion,L.SZONE) && hand(blood)(s))),
+      checkpoint('通召小兵队，堆第二张血腥',
+        '点手里的小兵队通召。它登场后堆血腥娃娃，小兵队变成八星，再让进墓的血腥回手。',
+        s => levelEight(s,soldiers) && s[0][L.HAND].filter(card => card.code === blood).length === 2),
+      checkpoint('技能③派迷魅，塞杀手骑士',
+        '送手里的其中一张血腥，派出迷魅机械神。选牌组的杀手骑士作为素材，再点确定。',
+        s => over(s,fanta,knight)),
+      checkpoint('迷魅拔骑士，检索紧急混沌',
+        '迷魅取除骑士并检索紧急混沌之力。允许骑士回手，保留它即可。',
+        s => hand(upgrade)(s) && hand(knight)(s)),
+      checkpoint('升阶成迷狂，放到额外怪兽区',
+        '用紧急混沌之力把迷魅升成迷狂。选上方亮着的额外怪兽区，给血腥的双特召让出两个主怪兽位。',
+        s => over(s,fanatix,fanta)),
+      checkpoint('血腥展示 R8，拉牛啸',
+        '发动剩下的血腥，展示八阶本家超量，例如 No.15，从牌组同时拉出血腥和牛啸。',
+        s => field(blood)(s) && field(cow)(s)),
+      checkpoint('小兵＋牛啸叠 No.40，升阶自回',
+        '用八星小兵队和牛啸叠 No.40，留血腥在场上。发动紧急混沌之力的墓效回手。',
+        s => over(s,strings,cow) && over(s,strings,soldiers) && hand(upgrade)(s)),
+      checkpoint('No.40 拔牛啸，给迷狂上弦',
+        '点 No.40，明确拔牛啸进墓。确认迷狂有弦指示物，No.40 下面还剩小兵队。',
+        s => grave(cow)(s) && Object.values(on(s,fanatix)?.counters || {}).includes(0x1024)),
+      checkpoint('迷狂送牛到对面，炸 500',
+        '点迷狂的复活效果，取除迷魅，把墓地牛啸放到对面。发动迷狂的破坏效果，炸掉牛啸，对手剩 3500。',
+        (s,lp) => lp[1] === 3500 && grave(cow)(s) && grave(fanta)(s)),
+      checkpoint('牛啸拔小兵队，自己起跳',
+        '点墓地牛啸，取除 No.40 下剩余的小兵队，让牛啸回我方主怪兽区。',
+        s => field(cow)(s) && grave(soldiers)(s)),
+      checkpoint('牛啸＋场上血腥叠 No.15，暂不复活迷魅',
+        '用场上的牛啸和血腥叠 No.15。跳过迷魅的墓效，等 CNo.40 登场时再把它复活到对面。',
+        (s,lp,m) => over(s,giantGrinder,cow) && over(s,giantGrinder,blood) && m?.type === M.SELECT_IDLECMD),
+      checkpoint('升 CNo.40，迷魅复活到对方场',
+        '紧急混沌升 No.40 成魔鬼之弦。发动墓地迷魅，选择「复活到对方场」。CNo.40 炸带弦的迷狂，烧 1550，对手剩 1950。',
+        (s,lp) => field(darkStrings)(s) && gifted(s,fanta) && lp[1] === 1950),
+      checkpoint('场地拔 No.40，把迷狂也送到对面',
+        '点地狱人偶之馆，取除 CNo.40 下的 No.40，从墓地选择原攻 3100 的迷狂机械神，放到对面空格。',
+        s => gifted(s,fanatix)),
+      checkpoint('No.15 第一次炸迷狂，烧 1550',
+        '点 No.15，取一张素材，选择对方场上的迷狂机械神。对手从 1950 降到 400。',
+        (s,lp) => lp[1] === 400 && !gifted(s,fanatix)),
+      checkpoint('No.15 第二次炸迷魅，烧到零',
+        '再次发动 No.15，拔掉最后一张素材，炸对面原攻 1500 的迷魅机械神，结算 750 伤害。'),
+    ],
+    review:[
+      '视频用技能派迷魅并塞杀手骑士。接着迷狂炸牛啸烧 500，CNo.40 炸迷狂烧 1550，再用 No.15 拆送到对面的迷狂、迷魅，分别烧 1550 和 750。',
+      '训练从清过阻抗的场面开始，保留一只里侧怪兽作为技能条件。用牌组第二张血腥补技能代价，训练起手只放小兵队。',
+      '要给对手留两个怪兽格。叠 No.15 时先不复活迷魅；想打满 4000，最后两次都必须炸超量怪兽。',
+    ],
+  };
+
+  const replayTwoLions = {
+    ...clean('双狮收尾 · 跳过 CNo.40',
+      '对面已经有一只命运之狮。我方的另一只命运之狮没有素材，手里留着紧急混沌。',144,[
+        ...rankAndBurnLeo(3500),
+        checkpoint('CNo.15 炸对面的 No.88，烧 1600',
+          '点 CNo.15 连环杀手，拔一张素材，选对面原攻 3200 的 No.88。对手从 3500 降到 1900。',
+          (s,lp) => lp[1] === 1900 && !gifted(s,leo)),
+        finish[3],
+      ]),
+    video:'BV1F8sh6nE1U',author:'我也很觉旺',tag:'实战 · 双狮收尾',
+    review:[
+      '从原片 02:24 的收尾开始。紧急混沌把自己的 No.88 升成 CNo.88，拔唯一素材烧 500；CNo.15 再炸对面的另一只 No.88，烧 1600。',
+      '对手剩 1900 LP 时结束回合，零素材的 CNo.88 就能判定特殊胜利。',
+    ],
+  };
+
   const againstDroll = (starter,steps) => ({
     ...clean(`${starter}＋血腥＋紧急混沌`,
       '对手手里有封锁鸟。把第一次从主卡组加手留到 CNo.40 抽牌，再用血腥回手和迷魅捞升阶完成特殊胜利。',
@@ -443,7 +520,7 @@ const practiceRoutes = (() => {
       '小兵队、血腥和紧急混沌之力起手。迷魅复活被康后，用提前检索的源数之力完成最后一次升阶。',skullFanta,fanta),
     skullLateBlood: againstSkull('收尾血腥',
       '小兵队、血腥和紧急混沌之力起手。CNo.40 烧完血后，血腥回手被康，改走奇美拉。',skullLateBlood,blood,2450),
-    replayPK,replayTachyon,replayBranded,
+    replayPK,replayTachyon,replayBranded,replaySoldierBurn,replayTwoLions,
   };
 
   function setup(id) {
@@ -484,6 +561,19 @@ const practiceRoutes = (() => {
           {code:mirrorjade,player:1,slot:2,method:'FUSION'},
         ],
       },
+      replaySoldierBurn:{
+        hand:[soldiers],second:true,
+        monsters:[{code:89631139,player:1,slot:2,method:null,position:'POS_FACEDOWN_DEFENSE'}],
+      },
+      replayTwoLions:{
+        hand:[upgrade],second:true,
+        monsters:[
+          {code:giantHunter,player:0,slot:1,materials:[giantGrinder]},
+          {code:leo,player:0,slot:2,method:null},
+          {code:leo,player:1,slot:1,position:'POS_FACEUP_DEFENSE'},
+          {code:89631139,player:1,slot:2,method:null,position:'POS_FACEDOWN_DEFENSE'},
+        ],
+      },
     }[id];
     if (!preset) throw Error(`未知残局 ${id}`);
 
@@ -503,11 +593,11 @@ const practiceRoutes = (() => {
       pool.splice(index,1);
     }
     const flags = 'DUEL_MODE_SPEED | DUEL_EMZONE | DUEL_FSX_MMZONE | DUEL_PSEUDO_SHUFFLE';
-    const {lp,opponentHandTrap} = stages[id];
+    const {lp,myLP=4000,opponentHandTrap} = stages[id];
     return [
       `PUPPET_SIMULATED_SECOND=${preset.second ? 'true' : 'false'}`,
       `Debug.ReloadFieldBegin(${flags}${preset.second ? ' | DUEL_ATTACK_FIRST_TURN' : ''},0,true)`,
-      'Debug.SetPlayerInfo(0,4000,0,1)',
+      `Debug.SetPlayerInfo(0,${myLP},0,1)`,
       `Debug.SetPlayerInfo(1,${lp},0,1)`,
       add(fixtureSkill,'DECK'),
       ...(opponentHandTrap ? [add(opponentHandTrap,'HAND',1)] : []),
@@ -515,10 +605,11 @@ const practiceRoutes = (() => {
       ...main.map(code => add(code,'DECK')),
       ...extra.map(code => add(code,'EXTRA')),
       ...graveyard.map(code => add(code,'GRAVE',0,0,'POS_FACEUP',true)),
-      ...monsters.flatMap(({code,player,slot,method = 'XYZ',materials = []}) => [
-        `Debug.PreSummon(${add(code,'MZONE',player,slot,'POS_FACEUP_ATTACK',true)},SUMMON_TYPE_${method},LOCATION_EXTRA)`,
-        ...materials.map(material => add(material,'MZONE',player,slot)),
-      ]),
+      ...monsters.flatMap(({code,player,slot,method='XYZ',position='POS_FACEUP_ATTACK',materials=[]}) => {
+        const monster = add(code,'MZONE',player,slot,position,Boolean(method));
+        return [method ? `Debug.PreSummon(${monster},SUMMON_TYPE_${method},LOCATION_EXTRA)` : monster,
+          ...materials.map(material => add(material,'MZONE',player,slot))];
+      }),
       ...(preset.opponentSet ?? []).map((code,index) => add(code,'SZONE',1,index+1)),
       'Debug.ReloadFieldEnd()',
     ].join('\n');

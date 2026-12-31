@@ -14575,7 +14575,7 @@ end
 function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
 	if tc:IsRelateToEffect(e) and Duel.Destroy(tc,REASON_EFFECT)>0 and tc:GetBaseAttack()>0 then
-		Duel.Damage(1-tp,tc:GetBaseAttack()//2,REASON_EFFECT)
+		Duel.Damage(1-tp,tc:GetBaseAttack()//4,REASON_EFFECT)
 	end
 end
 `,"c36890111.lua":`--\u5730\u7344\u4EBA\u5F62\u306E\u9928
@@ -15917,6 +15917,8 @@ local function deployOp(e,tp)
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local tc=Duel.SelectMatchingCard(tp,canDeploy,tp,LOCATION_EXTRA,0,1,1,nil):GetFirst()
     if not tc or not Duel.MoveToField(tc,tp,tp,LOCATION_MZONE,POS_FACEUP_ATTACK,true,0x0e) then return end
+    -- A deployed Xyz can be revived after it reaches the GY, as in the Duel Links replay.
+    tc:CompleteProcedure()
     if Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)==0 then return end
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
     local material=Duel.SelectMatchingCard(tp,puppetMonster,tp,LOCATION_DECK,0,0,1,nil)

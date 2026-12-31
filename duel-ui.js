@@ -93,14 +93,14 @@ window.puppetPractice = (() => {
   }
 
   function drawNavigation() {
-    const { steps, title, intro, seconds, review } = stage();
+    const { steps, title, intro, seconds, review, video='BV1yLs66DEhW', author } = stage();
     pane('title').textContent = title;
     pane('desc').textContent = intro;
     const source = pane('source');
     source.hidden = !seconds;
     if (seconds) {
-      source.href = `https://www.bilibili.com/video/BV1yLs66DEhW/?t=${seconds}`;
-      source.textContent = `原版教学 ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+      source.href = `https://www.bilibili.com/video/${video}/?t=${seconds}`;
+      source.textContent = `${author ?? '原版教学'} ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
     }
     pane('review').hidden = !review;
     pane('review').open = false;
@@ -357,6 +357,7 @@ window.puppetPractice = (() => {
       [rouge]: ['展示超量，特召两只','血腥娃娃回手'],
       [fanta]: ['取除素材，检索升阶','复活迷魅并回收升阶'],
       [fanatix]: ['检索陷阱','复活墓地怪兽','破坏并造成伤害'],
+      36890111: ['发动 地狱人偶之馆','把墓地的本家送到对方场'],
       [spell]: ['紧急混沌之力升阶','紧急混沌之力回手'],
       [strings]: ['取除素材，放弦指示物'],
       [disaster]: ['取除素材，烧 500'],
@@ -796,7 +797,7 @@ window.puppetPractice = (() => {
   }
 
   function initialState() {
-    return {lp:[4000,stage().lp],phase:0,player:0,step:0,guideIndex:0,log:[],chain:[],hint:0,info:'',drawer:null,
+    return {lp:[stage().myLP ?? 4000,stage().lp],phase:0,player:0,step:0,guideIndex:0,log:[],chain:[],hint:0,info:'',drawer:null,
       chainSource:null,history:[],activation:null};
   }
 

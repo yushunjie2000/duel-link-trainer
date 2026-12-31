@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="local.puppetpractice.android"
-    android:versionCode="14"
-    android:versionName="1.2.11">
+    android:versionCode="15"
+    android:versionName="1.2.12">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
     <application
         android:allowBackup="false"
