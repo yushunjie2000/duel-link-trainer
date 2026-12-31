@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 PROJECT = Path(__file__).resolve().parent
 WEB = PROJECT / "web"
@@ -13,24 +13,12 @@ SOURCE = PROJECT / "index.template.html"
 OUTPUT = PROJECT / "out"
 CARD_DIR = PROJECT / "cards"
 RUNTIME = PROJECT / "runtime"
+APP_ICON = PROJECT / "assets" / "app-icon.png"
 OFFLINE = '''if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
     typeof location !== 'undefined' && location.hostname !== 'appassets.androidplatform.net' &&
     (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline cache:',error));
 }'''
-
-
-def draw_icon() -> Image.Image:
-    """Create an original token emblem using the same palette as the playmat."""
-    icon = Image.new("RGB", (512, 512), "#161a26")
-    shape = ImageDraw.Draw(icon)
-    shape.rounded_rectangle((99, 99, 413, 413), radius=66, fill="#2c2635", outline="#745461", width=8)
-    shape.line([(156, 204), (256, 156), (356, 204)], fill="#f1b095", width=14, joint="curve")
-    shape.line([(156, 204), (206, 313), (256, 354), (306, 313), (356, 204)], fill="#a6e5d5", width=14, joint="curve")
-    shape.line([(256, 156), (256, 354)], fill="#745461", width=10)
-    for x, y in [(156, 204), (256, 156), (356, 204), (206, 313), (306, 313), (256, 354)]:
-        shape.ellipse((x - 11, y - 11, x + 11, y + 11), fill="#f3eef1")
-    return icon
 
 
 def build_web() -> None:
@@ -66,9 +54,11 @@ def build_web() -> None:
             raise ValueError(f"Expected one {token} in {SOURCE.name}")
         html = html.replace(token, content)
     (WEB / "index.html").write_text(html, encoding="utf-8", newline="\n")
-    icon = draw_icon()
-    for size in (192, 512):
-        icon.resize((size, size), Image.Resampling.LANCZOS).save(WEB / f"icon-{size}.png", optimize=True)
+    with Image.open(APP_ICON) as icon:
+        if icon.format != "PNG" or icon.width != icon.height or icon.width < 512:
+            raise ValueError("Expected a square PNG app icon of at least 512 pixels.")
+        for size in (192, 512):
+            icon.resize((size, size), Image.Resampling.LANCZOS).save(WEB / f"icon-{size}.png", optimize=True)
 
     OUTPUT.mkdir(exist_ok=True)
     destination = OUTPUT / "机关傀儡训练场-Web.zip"
