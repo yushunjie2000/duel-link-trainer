@@ -1,0 +1,4 @@
+* text=auto
+
+runtime/engine.html -whitespace
+licenses/AGPL-3.0.txt -whitespace

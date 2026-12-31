@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101116">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>机关傀儡训练场</title>
+  <style>
+    :root {
+      --bg:#101116; --panel:#181a23; --line:#303240; --text:#f3eef1; --soft:#b9b4c4;
+      --muted:#a09aaa; --accent:#f1b095; --opp:#d0b4ff; --teal:#a6e5d5; --radius:16px;
+      font:15px/1.55 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+    }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body { margin:0; color:var(--text); background:var(--bg) }
+    button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent }
+    button:disabled { opacity:.42; cursor:default }
+    button:focus-visible,a:focus-visible,summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px }
+    a { color:var(--accent); text-underline-offset:3px }
+    h1,h2,h3,p { margin:0; overflow-wrap:anywhere }
+    h1 { font-size:clamp(23px,3vw,35px); line-height:1.22 }
+    .top { background:#16171e; border-bottom:1px solid var(--line) }
+    .top-inner,.layout { max-width:1520px; margin:auto; padding-inline:clamp(16px,3vw,44px) }
+    .top-inner { padding-block:17px 13px }
+    .top-desc { color:var(--soft); font-size:.85rem; margin-top:5px }
+    .layout { display:grid; grid-template-columns:minmax(215px,270px) minmax(0,1fr); gap:19px; padding-block:18px 30px; align-items:start }
+    .sidebar,.workspace,.support { min-width:0 }
+    .sidebar { position:sticky; top:13px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden }
+    .side-head { padding:12px 13px 9px; border-bottom:1px solid var(--line) }
+    .side-head h2 { font-size:1rem }
+    .side-head p { font-size:.78rem; color:var(--soft); margin-top:3px }
+    .step-list { margin:0; padding:6px; list-style:none; max-height:calc(100vh - 118px); overflow:auto; scrollbar-width:thin }
+    .step-link { display:grid; grid-template-columns:25px 1fr; width:100%; gap:6px; align-items:center; text-align:left; border:1px solid transparent; border-radius:8px; padding:8px 6px; background:transparent; color:var(--soft); font-size:.82rem; line-height:1.31 }
+    .step-link:hover { background:#262734; color:var(--text) }
+    .step-link.is-past { color:#d4cbd7 }
+    .step-link[aria-current="step"] { color:#ffe3d4; background:#3d2932; border-color:#855967 }
+    .step-index { color:var(--accent); font:600 .75rem/1 monospace; text-align:center }
+    .scenario-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:9px; margin-bottom:11px }
+    .scenario-head h2 { font-size:1.40rem; line-height:1.27 }
+    .scenario-head p { margin-top:4px; font-size:.85rem; color:var(--soft) }
+    .scenario-head-actions { display:flex; gap:9px; align-items:center; flex-wrap:wrap; font-size:.77rem }
+    .play-settings { margin:0 0 10px; color:var(--soft); font-size:.81rem }
+    .play-settings summary { width:max-content; padding:4px 0 }
+    .play-settings-controls { display:flex; flex-wrap:wrap; align-items:center; gap:7px 16px; padding:5px 8px; border-left:2px solid var(--line) }
+    .play-settings label { display:inline-flex; align-items:center; gap:6px }
+    .play-settings input { accent-color:var(--teal) }
+    .play-settings select { padding:3px 6px; font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:5px }
+    .live-rule { color:var(--teal); font-size:.74rem; margin-bottom:2px }
+    .variants { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px }
+    .plain,.variant,.action { border:1px solid var(--line); border-radius:8px; background:#242632; padding:6px 10px; font-size:.81rem }
+    .variant[aria-pressed="true"] { border-color:#c78375; background:#432c36; color:#ffdbc9 }
+    .plain:hover,.variant:hover,.action:hover { border-color:var(--accent) }
+    .arena { background:#111219; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden }
+    .meter { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 11px; padding:8px 12px; background:#1c202a; border-bottom:1px solid var(--line); align-items:center; font-size:.82rem }
+    .meter data { font:700 1rem/1.2 monospace; margin-left:3px }
+    .op-lp { color:var(--opp) }
+    .my-lp { color:var(--teal) }
+    .turn { color:var(--soft) }
+    .empty { color:var(--muted); font-size:.76rem }
+    .step-panel { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); padding:12px 13px; margin-top:9px }
+    .live-prompt h3 { font-size:1.06rem }
+    .live-prompt .choices { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px }
+    .live-prompt .choices:empty { display:none }
+    .live-prompt .picked { border-color:var(--teal); color:var(--teal) }
+    .live-prompt .choice-focus { border-color:var(--accent) }
+    .live-info { margin:4px 0 0; color:var(--teal); font-size:.78rem }
+    .live-info:empty { display:none }
+    .live-guide { display:flex; padding:5px 0 1px }
+    .live-guide details { flex:1; color:var(--soft); font-size:.82rem }
+    .live-guide p { margin:4px 0 0 }
+    .support { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:9px }
+    .support details { min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 11px }
+    summary { cursor:pointer; color:var(--text); font-size:.84rem }
+    .support p,.support li { color:var(--soft); font-size:.81rem; margin-top:4px }
+    .deck-recipe { grid-column:1/-1 }
+    .deck-recipe h3 { color:var(--text); font-size:.82rem; margin-top:6px }
+    .deck-recipe ul { display:flex; flex-wrap:wrap; list-style:none; padding:0; gap:3px 12px; margin:0 }
+    .live-log ol { max-height:168px; overflow:auto; margin:5px 0; padding:0 5px 0 22px }
+    .live-skill img { display:block; width:min(340px,100%); height:auto; margin-top:7px; border-radius:6px }
+    .live-credit { margin:7px 3px 0; color:var(--muted); font-size:.74rem }
+    .result { color:var(--teal) }
+    @media(max-width:880px) { .layout { grid-template-columns:minmax(166px,190px) minmax(0,1fr); gap:11px } }
+    @media(max-width:680px) {
+      .layout { display:flex; flex-direction:column }
+      .sidebar,.workspace { width:100% }
+      .sidebar { position:static }
+      .step-list { display:flex; overflow:auto; max-height:none; padding:4px }
+      .step-link { min-width:145px; grid-template-columns:21px 1fr; padding:6px 5px }
+      .support { grid-template-columns:1fr }
+    }
+    @@MOBILE_CSS@@
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <h1>机关傀儡训练场</h1>
+    <p class="top-desc">点卡片或高亮格操作。左侧步骤跟随场况，也可以点开查看提示。</p>
+  </div></header>
+  <main class="layout">
+    <aside class="sidebar" aria-label="展开步骤">
+      <div class="side-head"><h2>步骤</h2><p id="side-caption"></p></div>
+      <ol class="step-list" id="steps"></ol>
+    </aside>
+    <section class="workspace" aria-labelledby="live-title" id="live-pane">
+      <div class="scenario-head">
+        <div><div class="live-rule">三列场地 · EDOPro 规则核心</div><h2 id="live-title">引擎实练</h2><p id="live-desc"></p></div>
+        <div class="scenario-head-actions"><a id="live-source" target="_blank" rel="noopener" hidden></a><button type="button" class="plain" id="live-reset">重开本局</button></div>
+      </div>
+      <nav class="variants" id="live-variants" aria-label="选择练习"></nav>
+      <details class="play-settings">
+        <summary>操作设置</summary>
+        <div class="play-settings-controls">
+          <label><input type="checkbox" id="live-ask-position" checked>询问攻击或守备表示</label>
+          <label id="live-default-position-field" hidden>默认表示 <select id="live-default-position"><option value="attack">攻击表示</option><option value="defense">守备表示</option></select></label>
+        </div>
+      </details>
+      <div class="arena" aria-label="可操作决斗盘">
+        <div class="meter"><span class="op-lp">对手 LP <data id="live-opp-lp"></data></span><span class="turn" id="live-phase"></span><span class="my-lp">我方 LP <data id="live-my-lp"></data></span></div>
+        <div class="live-board" id="live-board"></div>
+      </div>
+      <div id="live-picker" class="live-picker" role="group" aria-label="卡片选择区" hidden></div>
+      <dialog id="live-inspect" class="live-inspect" aria-label="卡片详情"></dialog>
+      <section class="step-panel live-prompt" aria-label="引擎操作">
+        <h3 id="live-prompt" role="status">正在准备残局…</h3>
+        <div class="choices" id="live-choices"></div>
+        <p class="live-info" id="live-info" aria-live="polite"></p>
+        <div class="live-guide"><details id="live-hint"><summary id="live-hint-title">本步提示</summary><p id="live-hint-body"></p></details></div>
+      </section>
+      <div class="support live-log">
+        <details><summary>决斗记录</summary><ol id="live-log"></ol></details>
+        <details class="live-skill"><summary>国服技能原图</summary><p>牌序和额外卡组按练习预设。国服技能和本家烧血按教学示例适配。</p><img src="@@SKILL_IMAGE@@" alt="国服地狱人偶的冥动技能截图" loading="lazy"></details>
+        <details class="deck-recipe"><summary>练习构筑</summary><div id="live-deck-list"></div><p><a href="https://www.bilibili.com/video/BV1yLs66DEhW/?t=164" target="_blank" rel="noopener">囿于概率的原卡表 02:44</a></p></details>
+      </div>
+      <p class="live-credit">规则核心 <a href="https://github.com/edo9300/ygopro-core" target="_blank" rel="noopener">EDOPro</a> · <a href="https://github.com/n1xx1/ocgcore-wasm" target="_blank" rel="noopener">WebAssembly 封装</a> · <a href="https://github.com/ProjectIgnis/CardScripts" target="_blank" rel="noopener">卡片脚本</a> · <a href="https://ygoprodeck.com/api-guide/" target="_blank" rel="noopener">卡图来源</a></p>
+    </section>
+  </main>
+  <noscript><p>启用 JavaScript 后即可操作。</p></noscript>
+  @@ENGINE@@
+  <script>
+    const byId = id => document.getElementById(id);
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function button(text, className, run) {
+      const node = element('button', className, text);
+      node.type = 'button';
+      node.addEventListener('click', run);
+      return node;
+    }
+    const puppetCardArt = Object.freeze(@@ART@@);
+    const puppetCardSupport = @@CARD_SUPPORT@@;
+    @@ROUTES@@
+    @@UI@@
+    @@OFFLINE@@
+  </script>
+</body>
+</html>

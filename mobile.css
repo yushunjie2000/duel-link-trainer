@@ -1,0 +1,304 @@
+/* Card-first duel mat, sized for mouse and touch without changing the guide view. */
+:root {
+  --touch-size: 44px;
+  --mat-accent: #85ebce;
+  --mat-opp: #e3b5fd;
+  --mat-ink: #e9e9f4;
+  --mat-face: #111826;
+}
+.live-board {
+  padding: 10px clamp(6px, 1.35vw, 16px) 0;
+  gap: 0;
+  background: #101621;
+}
+.duel-mat {
+  --slot-size: clamp(60px, 7.1vw, 94px);
+  --side-size: clamp(48px, 6.6vw, 84px);
+  --mat-gap: clamp(4px, 1vw, 11px);
+  display: grid;
+  gap: var(--mat-gap);
+  padding: 6px clamp(6px, 2vw, 28px) 10px;
+  border: 1px solid #4f536d;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(134deg, transparent 0 22px, #abb0d50a 23px 24px),
+    linear-gradient(180deg,#372637 0%,#232638 48%,#193036 100%);
+  box-shadow: inset 0 0 40px #07091266;
+}
+.mat-row {
+  display: grid;
+  grid-template-columns: minmax(0,var(--side-size)) repeat(3,minmax(0,1fr)) minmax(0,var(--side-size));
+  gap: var(--mat-gap);
+  min-height: var(--slot-size);
+  align-items: stretch;
+}
+.extra-row { min-height: calc(var(--slot-size) * .79); align-items: stretch; }
+.mat-row > * { min-width: 0; }
+.opponent-row { --line: #8d6998; }
+.player-row { --line: #5a8c88; }
+.field-zone,.pile-stack {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-height: 100%;
+  border: 1px solid var(--line,#67738d);
+  border-radius: 8px;
+  background: #0c111d85;
+  box-shadow: inset 0 0 0 2px #ffffff09;
+}
+.field-zone { isolation: isolate; }
+.zone-label,.pile-label {
+  color: #bbc6d5;
+  text-align: center;
+  font: 550 clamp(9px,1.1vw,12px)/1.15 system-ui,sans-serif;
+}
+.field-zone:has(> .zone-label)::before,.field-zone:has(> .zone-label)::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #ffffff22;
+  border-radius: 5px;
+  clip-path: polygon(0 0, 20% 0, 20% 3%, 3% 3%, 3% 21%, 0 21%);
+  pointer-events: none;
+}
+.field-zone:has(> .zone-label)::after { transform: rotate(180deg); }
+.extra-zone { --line: #7791aa; border-style:dashed; }
+.mat-phase {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #c3deef;
+  text-align: center;
+  font-size: .78rem;
+}
+.mat-phase small { color: var(--mat-opp); font-size: .68rem; line-height:1.2; }
+.opponent-hand,.hand-shelf { display: flex; min-width: 0; align-items: center; }
+.opponent-hand { justify-content:center; gap:4px; min-height:18px; }
+.opponent-hand .card-face { width:18px; }
+.rail-title { color:#d9e4ef; font-size:.74rem; white-space:nowrap; }
+.opponent-hand .rail-title { color:#ead9ee; margin-right:4px; }
+.hand-shelf { align-items:flex-start; padding:8px 2px 5px; flex-direction:column; gap:3px; }
+.card-rail {
+  width:100%;
+  display:flex;
+  gap:7px;
+  padding:5px 4px 6px;
+  align-items:flex-start;
+  overflow-x:auto;
+  scroll-padding-inline:5px;
+  scrollbar-width:thin;
+}
+.hand-shelf .card-rail { min-height:40px; }
+.duel-card,.pile-stack,.place-target,.material-stack { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.duel-card {
+  position:relative;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:5px;
+  padding:0;
+  background:transparent;
+  color:var(--mat-ink);
+}
+.duel-card:focus-visible,.pile-stack:focus-visible,.place-target:focus-visible,.material-stack:focus-visible {
+  outline:2px solid #ffffff;
+  outline-offset:2px;
+}
+.card-face {
+  display:block;
+  position:relative;
+  width:100%;
+  aspect-ratio: .685;
+  overflow:hidden;
+  border-radius:4px;
+  background:var(--mat-face);
+  box-shadow:0 2px 9px #0009;
+}
+.card-face img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  user-select:none;
+  pointer-events:none;
+}
+.printed-back {
+  background:
+    radial-gradient(circle at center,#314562 0 13%,transparent 14% 33%,#aebed84d 34% 36%,transparent 37%),
+    repeating-linear-gradient(45deg,#202638 0 6px,#2e3b52 7px 9px);
+  border:1px solid #7485a1;
+  box-shadow:inset 0 0 0 2px #101725a3,0 2px 7px #0008;
+}
+.field-zone:has(.field-card) { background:#0f1824ca; }
+.field-zone .field-card { position:absolute; inset:1px; min-width:0; min-height:0; }
+.field-card .card-face { width:min(76%,calc(var(--slot-size) * .63)); }
+.field-card.defense-card .card-face { transform:rotate(90deg); width:min(68%,calc(var(--slot-size) * .59)); }
+.extra-zone .field-card .card-face { width:min(70%,calc(var(--slot-size) * .49)); }
+.field-stat {
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  max-width:100%;
+  color:white;
+  border-radius:4px;
+  padding:2px 4px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font:700 clamp(8px,.9vw,11px)/1 monospace;
+  background:#090d18ed;
+}
+.card-tier {
+  position:absolute;
+  top:2px;
+  left:2px;
+  padding:2px 3px;
+  border-radius:4px;
+  color:#f5dcaf;
+  background:#141827e8;
+  font:700 clamp(8px,.9vw,11px)/1 monospace;
+}
+.field-card.legal-card { outline:2px solid var(--mat-accent); outline-offset:-2px; background:#8affd30d; }
+.opponent-row .field-card.legal-card { outline-color:var(--mat-opp); background:#a368d226; }
+.rail-card { width:clamp(57px,8vw,84px); min-width:clamp(57px,8vw,84px); align-content:start; gap:3px; }
+.rail-card.legal-card .card-face { outline:2px solid var(--mat-accent); outline-offset:1px; }
+.duel-card.selected-card,.duel-card.focused-card { outline:2px solid #ffdaa1; outline-offset:2px; }
+.duel-card.selected-card::after {
+  content:'✓';
+  position:absolute;
+  top:2px;
+  right:2px;
+  padding:0 4px;
+  font-weight:900;
+  background:#e8ffe8;
+  color:#1b533c;
+  border-radius:4px;
+}
+.card-label {
+  width:100%;
+  height:2.5em;
+  font-size:.70rem;
+  line-height:1.13;
+  overflow:hidden;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.place-target {
+  border:1px solid var(--mat-accent);
+  box-shadow:inset 0 0 10px #85ebce3b,0 0 12px #3bac8d36;
+  border-radius:7px;
+  color:var(--mat-accent);
+  background:#1d4547;
+  width:100%;
+  min-height:100%;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  padding:1px;
+}
+.place-target.selected-card { background:#8fdeb4; color:#132d24; }
+.placement-dot { font:600 clamp(16px,2.2vw,34px)/1 system-ui,sans-serif; }
+.material-stack {
+  position:absolute;
+  top:2px;
+  right:2px;
+  z-index:1;
+  min-width:25px;
+  min-height:25px;
+  border:1px solid #a9bccf;
+  border-radius:5px;
+  background:#172335f5;
+  color:#f2efdf;
+  font:700 11px/1 monospace;
+  box-shadow:1px 1px 0 #0e1322,2px 2px 0 #a9bccf;
+  padding:3px;
+}
+.material-stack.legal-card { border-color:var(--mat-accent); color:var(--mat-accent); }
+.pile-stack { background:#141927; }
+.pile-stack.legal-card { border-color:var(--mat-accent); box-shadow:0 0 8px #85ebce66; }
+.pile-stack .card-face { position:absolute; inset:auto; width:min(56%,calc(var(--slot-size) * .49)); transform:translateY(-4px); }
+.pile-stack .pile-label { z-index:1; padding:3px 4px; }
+.pile-stack.has-cards .pile-label { position:absolute; bottom:0; width:100%; border-radius:0 0 7px 7px; background:#0c111ee6; }
+.live-picker {
+  margin:7px 0 0;
+  padding:5px 7px 2px;
+  border:1px solid #536e76;
+  border-radius:9px;
+  background:#172b34;
+}
+.picker-head { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:.87rem; }
+.picker-head button { padding:2px 7px; font-size:.75rem; }
+.live-picker .rail-card { width:63px; min-width:63px; }
+.live-picker .extra-card-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(63px,1fr));
+  justify-items:center;
+  max-height:min(50vh,340px);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.extra-picker-detail { margin:3px 0; color:var(--soft); font-size:.76rem; }
+.extra-origin,.recipe-origin { color:var(--mat-opp); font-size:.67rem; }
+.recipe-origin { margin-inline-start:5px; }
+.live-inspect {
+  width:min(94vw,360px);
+  background:#202838;
+  color:#eef3fa;
+  border:1px solid #67838f;
+  border-radius:12px;
+}
+.live-inspect[open] { display:grid; justify-items:center; gap:8px; }
+.live-inspect::backdrop { background:#080d16b5; }
+.live-inspect .card-face { width:min(100%,245px); }
+.inspect-stat { text-align:center; }
+.live-prompt .choices { align-items:stretch; }
+.live-prompt .choices .action { min-height:var(--touch-size); }
+
+@media (max-width:680px) {
+  :root { font-size:14px; }
+  .top-inner,.layout { padding-inline:max(9px,env(safe-area-inset-left)); }
+  .top-inner { padding-block:12px 9px; }
+  .top-desc { display:none; }
+  .variants { flex-wrap:nowrap; overflow-x:auto; padding-bottom:3px; scrollbar-width:thin; }
+  .variant { flex:none; white-space:nowrap; min-height:var(--touch-size); }
+  .layout { gap:8px; padding-block:8px max(16px,env(safe-area-inset-bottom)); }
+  .step-list { scroll-snap-type:x proximity; }
+  .step-link { scroll-snap-align:start; min-height:var(--touch-size); }
+  .side-head { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+  .side-head p { margin-top:0; }
+  .scenario-head { gap:6px; margin-bottom:5px; }
+  .scenario-head h2 { font-size:1.18rem; }
+  .scenario-head p { margin-top:2px; }
+  .scenario-head-actions button { min-height:var(--touch-size); }
+  .live-board { padding:4px 4px 0; }
+  .duel-mat { --slot-size:clamp(43px,13vw,75px); --side-size:clamp(38px,12vw,57px); --mat-gap:4px; padding:4px 5px 6px; }
+  .opponent-hand .card-face { width:13px; }
+  .field-zone,.pile-stack { border-radius:5px; }
+  .material-stack { min-width:23px; min-height:23px; }
+  .hand-shelf { padding-top:5px; }
+  .card-rail { gap:6px; }
+  .rail-card,.live-picker .rail-card { width:59px; min-width:59px; }
+  .live-picker .extra-card-grid { grid-template-columns:repeat(auto-fill,minmax(59px,1fr)); }
+  .live-prompt {
+    position:sticky; bottom:0; z-index:2; margin-top:8px; padding:7px 9px;
+    box-shadow:0 -6px 16px #10111688;
+    padding-bottom:max(7px,env(safe-area-inset-bottom));
+  }
+  .live-prompt .choices {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:26vh; max-height:26dvh; overflow-y:auto; overscroll-behavior:contain;
+  }
+  .live-prompt .choices .action { text-align:left; padding:5px 7px; }
+  .live-prompt .live-info:empty { display:none; }
+  .live-prompt .live-guide { padding-block:5px 0; }
+}
+
+@media (max-height:520px) and (orientation:landscape) {
+  .top-inner { padding-block:7px; }
+  .top-desc { display:none; }
+  .layout { padding-block:8px 16px; }
+  .duel-mat { --slot-size:55px; --side-size:50px; }
+}

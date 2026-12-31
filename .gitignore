@@ -1,0 +1,8 @@
+.build/
+__pycache__/
+out/
+*.jks
+*.keystore
+/web/index.html
+/web/icon-192.png
+/web/icon-512.png

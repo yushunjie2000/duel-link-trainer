@@ -1,0 +1,78 @@
+{
+  "5556668": {
+    "code": 5556668,
+    "alias": 0,
+    "setcodes": [
+      165
+    ],
+    "type": 2,
+    "level": 0,
+    "attribute": 0,
+    "race": 0,
+    "attack": 0,
+    "defense": 0,
+    "lscale": 0,
+    "rscale": 0,
+    "link_marker": 0
+  },
+  "10000080": {
+    "code": 10000080,
+    "alias": 0,
+    "setcodes": [
+      487
+    ],
+    "type": 33,
+    "level": 10,
+    "attribute": 64,
+    "race": 2097152,
+    "attack": -2,
+    "defense": -2,
+    "lscale": 0,
+    "rscale": 0,
+    "link_marker": 0
+  },
+  "57093995": {
+    "code": 57093995,
+    "alias": 0,
+    "setcodes": [
+      131
+    ],
+    "type": 2,
+    "level": 0,
+    "attribute": 0,
+    "race": 0,
+    "attack": 0,
+    "defense": 0,
+    "lscale": 0,
+    "rscale": 0,
+    "link_marker": 0
+  },
+  "66236707": {
+    "code": 66236707,
+    "alias": 0,
+    "setcodes": [],
+    "type": 2,
+    "level": 0,
+    "attribute": 0,
+    "race": 0,
+    "attack": 0,
+    "defense": 0,
+    "lscale": 0,
+    "rscale": 0,
+    "link_marker": 0
+  },
+  "67750322": {
+    "code": 67750322,
+    "alias": 0,
+    "setcodes": [],
+    "type": 33,
+    "level": 4,
+    "attribute": 32,
+    "race": 8,
+    "attack": 1700,
+    "defense": 400,
+    "lscale": 0,
+    "rscale": 0,
+    "link_marker": 0
+  }
+}
